@@ -103,7 +103,7 @@ class _PlayerSheetState extends State<PlayerSheet> {
                 radius: corner,
                 child: ColoredBox(
                   // Darken towards full screen so the page below disappears.
-                  color: const Color(0xFF0B0B14).withValues(alpha: t * 0.82),
+                  color: const Color(0xFF0B0B14).withValues(alpha: t * 0.93),
                   child: Stack(children: [
                     if (miniOpacity > 0)
                       Positioned(

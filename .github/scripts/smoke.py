@@ -169,6 +169,8 @@ def main(apk):
     if find("Другой источник") is None:
         swipe(420, 1980, 420, 500, 250)
         time.sleep(3)
+    shell("input keyevent KEYCODE_MEDIA_PAUSE")
+    time.sleep(2)
     screenshot("player")
     note("full player", find("Другой источник") is not None)
     shell("input keyevent KEYCODE_BACK")

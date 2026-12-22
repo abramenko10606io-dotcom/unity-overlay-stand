@@ -47,7 +47,11 @@ class LiquidGlass extends StatelessWidget {
       child: padding == null ? child : Padding(padding: padding!, child: child),
     );
     // A dark veil keeps labels readable over busy content.
-    surface = ColoredBox(color: const Color(0x66080810), child: surface);
+    surface = ColoredBox(
+      // Without blur the veil alone has to hide what is underneath.
+      color: Color(settings.blur > 0 && !_flat ? 0x66080810 : 0xE6101019),
+      child: surface,
+    );
     if (settings.refraction && GlassShader.supported) {
       surface = _Lens(
         program: GlassShader.program!,
