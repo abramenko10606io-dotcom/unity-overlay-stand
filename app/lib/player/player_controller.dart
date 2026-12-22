@@ -138,7 +138,7 @@ class PlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setRepeat(RepeatMode mode) {
+  void setRepeat(QueueRepeat mode) {
     queue.repeat = mode;
     notifyListeners();
   }
@@ -275,7 +275,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> _onCompleted() async {
-    if (queue.repeat == RepeatMode.one) {
+    if (queue.repeat == QueueRepeat.one) {
       _completionHandled = false;
       await engine.seek(Duration.zero);
       await engine.play();

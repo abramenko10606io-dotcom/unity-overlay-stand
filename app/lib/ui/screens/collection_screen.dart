@@ -1,7 +1,7 @@
 /// Every list of tracks: likes, history, device files, playlists, artists.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/models.dart';
 import '../../state/app_state.dart';

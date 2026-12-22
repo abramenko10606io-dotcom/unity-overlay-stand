@@ -2,7 +2,7 @@ import 'package:dotwave/app.dart';
 import 'package:dotwave/data/device_bridge.dart';
 import 'package:dotwave/player/player_controller.dart';
 import 'package:dotwave/state/app_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -72,7 +72,7 @@ void main() {
         find.byKey(const Key('import-field')), 'https://soundcloud.com/a/sets/b');
     await settle();
     expect(find.text('Распознано: плейлист'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await settle();
 
     await tester.tap(find.bySemanticsLabel('Настройки').first);

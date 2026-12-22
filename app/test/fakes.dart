@@ -6,8 +6,8 @@ import 'package:dotwave/player/audio_engine.dart';
 import 'package:dotwave/providers/music_provider.dart';
 
 class FakeEngine implements AudioEngine {
-  final _states = StreamController<EngineState>.broadcast(sync: true);
-  final _errors = StreamController<String>.broadcast(sync: true);
+  final _states = StreamController<EngineState>.broadcast();
+  final _errors = StreamController<String>.broadcast();
   final loaded = <PlayableSource>[];
   bool playing = false;
   EngineStatus status = EngineStatus.idle;

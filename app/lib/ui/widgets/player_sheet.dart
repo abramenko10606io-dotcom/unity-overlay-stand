@@ -5,7 +5,7 @@ library;
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 
 import '../../core/app_settings.dart';
@@ -442,8 +442,8 @@ class _FullContent extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: 'Повтор',
-                    color: repeat == RepeatMode.off ? Colors.white70 : accent,
-                    icon: Icon(repeat == RepeatMode.one
+                    color: repeat == QueueRepeat.off ? Colors.white70 : accent,
+                    icon: Icon(repeat == QueueRepeat.one
                         ? Icons.repeat_one_rounded
                         : Icons.repeat_rounded),
                     onPressed: player.cycleRepeat,

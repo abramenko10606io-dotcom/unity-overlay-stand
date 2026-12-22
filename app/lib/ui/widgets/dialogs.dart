@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Returns the entered text, or null when cancelled.
 Future<String?> askText(BuildContext context, String title, {String initial = ''}) =>

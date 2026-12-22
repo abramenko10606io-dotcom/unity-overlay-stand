@@ -41,7 +41,7 @@ void main() {
 
   test('repeat one replays the same track', () async {
     await player.playAll(demoTracks.sublist(0, 2));
-    player.setRepeat(RepeatMode.one);
+    player.setRepeat(QueueRepeat.one);
     engine.complete();
     await pumpEventQueue();
     expect(player.current, demoTracks[0]);
@@ -75,7 +75,7 @@ void main() {
 
   test('skips a broken track but does not spin on an all-broken queue', () async {
     broken.addAll(demoTracks.map((t) => t.id));
-    player.setRepeat(RepeatMode.all);
+    player.setRepeat(QueueRepeat.all);
     await player.playAll(demoTracks);
     expect(player.error, 'сломано');
     expect(player.playing, isFalse);

@@ -26,7 +26,7 @@ class AppState extends ChangeNotifier {
   }) {
     hub = MusicHub(
       settings: () => settings,
-      proxy: proxy ?? ProxyApiProvider(baseUrl: () => settings.backendUrl, tokens: () => this.tokens),
+      proxy: proxy ?? ProxyApiProvider(baseUrl: () => settings.backendUrl, tokens: () => tokens),
       local: LocalProvider(bridge),
       demo: DemoProvider(),
     );

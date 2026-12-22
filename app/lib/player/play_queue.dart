@@ -3,7 +3,7 @@ library;
 
 import 'dart:math';
 
-enum RepeatMode { off, all, one }
+enum QueueRepeat { off, all, one }
 
 class PlayQueue<T> {
   PlayQueue({Random? random}) : _random = random ?? Random();
@@ -13,7 +13,7 @@ class PlayQueue<T> {
   List<int> _order = []; // play order: indices into _items
   int _pos = -1; // position inside _order
 
-  RepeatMode repeat = RepeatMode.off;
+  QueueRepeat repeat = QueueRepeat.off;
   bool _shuffle = false;
 
   bool get shuffle => _shuffle;
@@ -55,18 +55,18 @@ class PlayQueue<T> {
     _pos = 0;
   }
 
-  RepeatMode cycleRepeat() => repeat = RepeatMode.values[(repeat.index + 1) % 3];
+  QueueRepeat cycleRepeat() => repeat = QueueRepeat.values[(repeat.index + 1) % 3];
 
   /// [auto] is true when a track finished by itself: only then repeat-one
   /// replays it. Returns false when playback should stop.
   bool next({bool auto = false}) {
     if (_items.isEmpty) return false;
-    if (auto && repeat == RepeatMode.one) return true;
+    if (auto && repeat == QueueRepeat.one) return true;
     if (_pos + 1 < _order.length) {
       _pos++;
       return true;
     }
-    if (repeat == RepeatMode.off) return false;
+    if (repeat == QueueRepeat.off) return false;
     _pos = 0;
     return true;
   }
@@ -77,7 +77,7 @@ class PlayQueue<T> {
       _pos--;
       return true;
     }
-    if (repeat == RepeatMode.off) return false;
+    if (repeat == QueueRepeat.off) return false;
     _pos = _order.length - 1;
     return true;
   }

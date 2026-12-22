@@ -18,15 +18,16 @@ void main() {
   });
 
   test('repeat all wraps, repeat one only replays on completion', () {
-    final q = queueOf('ab', start: 1)..repeat = RepeatMode.all;
+    final q = queueOf('ab', start: 1)..repeat = QueueRepeat.all;
     expect(q.next(auto: true), isTrue);
     expect(q.current, 'a');
     expect(q.previous(), isTrue);
     expect(q.current, 'b');
-    q.repeat = RepeatMode.one;
+    q.repeat = QueueRepeat.one;
     expect(q.next(auto: true), isTrue);
     expect(q.current, 'b');
-    expect(q.next(), isFalse);
+    expect(q.next(), isTrue); // a manual skip still moves on
+    expect(q.current, 'a');
   });
 
   test('shuffle keeps the current item and restores the order', () {
