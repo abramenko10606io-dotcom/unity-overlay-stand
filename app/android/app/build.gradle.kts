@@ -28,6 +28,15 @@ android {
         }
     }
 
+    // Plugins ship native libraries for every ABI; keep the APK arm64 only.
+    packaging {
+        jniLibs {
+            if (System.getenv("DOTWAVE_ALL_ABIS") == null) {
+                excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
+            }
+        }
+    }
+
     // Put android/key.properties next to this project to sign with your own key;
     // without it the release APK is signed with the debug key (fine for sideloading).
     val keyFile = rootProject.file("key.properties")
