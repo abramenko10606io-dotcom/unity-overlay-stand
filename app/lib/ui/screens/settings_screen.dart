@@ -133,18 +133,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             const SizedBox(height: 10),
             _secret(_key, 'Ключ доступа (если задан PROXY_API_KEY)', ''),
-            Row(children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _checking ? null : _check,
-                  icon: _checking
-                      ? const SizedBox.square(
-                          dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.wifi_tethering_rounded),
-                  label: const Text('Проверить соединение'),
-                ),
+            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.spaceBetween, children: [
+              FilledButton.icon(
+                onPressed: _checking ? null : _check,
+                icon: _checking
+                    ? const SizedBox.square(
+                        dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.wifi_tethering_rounded),
+                label: const Text('Проверить соединение'),
               ),
-              const SizedBox(width: 8),
               OutlinedButton(
                 onPressed: () async {
                   await _apply();
@@ -201,13 +198,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _secret(_yandex, 'Яндекс Музыка (OAuth-токен)', 'y0_…'),
             _secret(_spotify, 'Spotify', 'client_id:client_secret или access token'),
             _secret(_soundcloud, 'SoundCloud (OAuth, необязательно)', '2-…'),
-            Row(children: [
+            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.spaceBetween, children: [
               TextButton.icon(
                 onPressed: () => setState(() => _reveal = !_reveal),
                 icon: Icon(_reveal ? Icons.visibility_off_rounded : Icons.visibility_rounded),
                 label: Text(_reveal ? 'Скрыть' : 'Показать'),
               ),
-              const Spacer(),
               FilledButton.tonal(
                 onPressed: () async {
                   await _apply();

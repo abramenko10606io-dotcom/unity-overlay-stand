@@ -458,9 +458,8 @@ class _FullContent extends StatelessWidget {
                         maxLines: 2,
                         style: const TextStyle(color: Colors.orangeAccent)),
                   ),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   SourceBadge(source, full: true),
-                  const SizedBox(width: 10),
                   TextButton.icon(
                     onPressed: player.loading ? null : player.switchSource,
                     icon: const Icon(Icons.swap_horiz_rounded),
