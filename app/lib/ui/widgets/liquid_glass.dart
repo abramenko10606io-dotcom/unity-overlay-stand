@@ -8,6 +8,10 @@ import 'package:flutter/rendering.dart';
 
 import '../../state/app_state.dart';
 
+/// --dart-define=DOTWAVE_FLAT=true turns backdrop effects off, for emulators
+/// that render in software.
+const _flat = bool.fromEnvironment('DOTWAVE_FLAT');
+
 /// Loads the refraction shader once. Without Impeller only blur is used.
 class GlassShader {
   static ui.FragmentProgram? program;
@@ -15,9 +19,7 @@ class GlassShader {
   static bool get supported => program != null;
 
   static Future<void> load() async {
-    // --dart-define=DOTWAVE_LENS=false builds a blur-only variant.
-    const enabled = bool.fromEnvironment('DOTWAVE_LENS', defaultValue: true);
-    if (!enabled || !ui.ImageFilter.isShaderFilterSupported) return;
+    if (_flat || !ui.ImageFilter.isShaderFilterSupported) return;
     try {
       program = await ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag');
     } catch (e) {
@@ -56,7 +58,7 @@ class LiquidGlass extends StatelessWidget {
     }
     // Blur is a layer of its own: composing it with the shader filter loses the
     // blur on some renderers. The lens above then refracts the blurred result.
-    if (settings.blur > 0) {
+    if (settings.blur > 0 && !_flat) {
       surface = BackdropFilter(
         filter: ui.ImageFilter.blur(
             sigmaX: settings.blur, sigmaY: settings.blur, tileMode: TileMode.clamp),

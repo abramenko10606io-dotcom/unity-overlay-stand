@@ -3,6 +3,7 @@
 import io
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -14,10 +15,19 @@ PACKAGE = "com.dotwave.dotwave"
 SHOTS = "/tmp/shots"
 VARIANT = next((a.split("=")[1] for a in sys.argv if a.startswith("--variant=")), "")
 results, shots = [], []
+START = time.time()
+
+
+def log(message):
+    line = f"{int(time.time() - START):4d}s {message}"
+    print(line, flush=True)
+    with open("/tmp/smoke.log", "a") as file:
+        file.write(line + "\n")
 
 
 def adb(*args, binary=False):
-    out = subprocess.run(["adb", *args], capture_output=True, timeout=120).stdout
+    log("adb " + " ".join(args)[:90])
+    out = subprocess.run(["adb", *args], capture_output=True, timeout=90).stdout
     return out if binary else out.decode("utf-8", "replace")
 
 
@@ -27,7 +37,7 @@ def shell(command):
 
 def note(name, ok, detail=""):
     results.append((name, ok, detail))
-    print(f"{'PASS' if ok else 'FAIL'} {name} {detail}", flush=True)
+    log(f"{'PASS' if ok else 'FAIL'} {name} {detail}")
 
 
 def px(value):
@@ -52,6 +62,7 @@ def screenshot(name):
         return
     image.save(f"{SHOTS}/{len(shots) + 1:02d}-{name}.png")
     shots.append((name, image))
+    montage()
 
 
 def nodes():
@@ -100,7 +111,12 @@ def playing(state):
     return state in ("PLAYING", "3")
 
 
+def stop(*_):
+    raise TimeoutError("smoke test ran out of time")
+
+
 def main(apk):
+    signal.signal(signal.SIGTERM, stop)
     os.makedirs(SHOTS, exist_ok=True)
     shell("wm size 720x1560; wm density 293")
     # The software-rendered emulator's own launcher may hang; hide its dialogs.
