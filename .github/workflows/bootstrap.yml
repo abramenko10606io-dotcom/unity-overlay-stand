@@ -1,0 +1,25 @@
+name: bootstrap
+on:
+  push:
+    branches: ['arena/**']
+    paths: ['.github/workflows/bootstrap.yml']
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.50.4' }
+      - name: create
+        run: |
+          cd /tmp && flutter create --org com.dotwave --project-name dotwave --platforms android dotwave >/dev/null
+          cd dotwave
+          V=$(flutter --version | head -1)
+          P=$(flutter pub add just_audio audio_service audio_session flutter_secure_storage path_provider http 2>&1 | grep -E '^[+>] ' | grep -E 'just_audio |audio_service |audio_session |flutter_secure|path_provider |http |lints' | tr '\n' ';')
+          echo "::notice title=versions::$V $P $(grep -E 'sdk:|lints' pubspec.yaml | tr '\n' ';')"
+          tar czf /tmp/t.tgz --exclude='*.png' --exclude='*.jar' --exclude='gradlew*' --exclude='local.properties' android analysis_options.yaml .gitignore .metadata
+          base64 -w0 /tmp/t.tgz > /tmp/b64
+          wc -c /tmp/b64
+          split -b 30000 /tmp/b64 /tmp/part_
+          i=0; for f in /tmp/part_*; do echo "::notice title=chunk$i::$(cat $f)"; i=$((i+1)); done
