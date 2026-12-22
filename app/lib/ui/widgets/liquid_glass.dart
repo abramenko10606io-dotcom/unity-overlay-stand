@@ -15,7 +15,9 @@ class GlassShader {
   static bool get supported => program != null;
 
   static Future<void> load() async {
-    if (!ui.ImageFilter.isShaderFilterSupported) return;
+    // --dart-define=DOTWAVE_LENS=false builds a blur-only variant.
+    const enabled = bool.fromEnvironment('DOTWAVE_LENS', defaultValue: true);
+    if (!enabled || !ui.ImageFilter.isShaderFilterSupported) return;
     try {
       program = await ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag');
     } catch (e) {

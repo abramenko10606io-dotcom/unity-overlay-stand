@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 PACKAGE = "com.dotwave.dotwave"
 SHOTS = "/tmp/shots"
+VARIANT = next((a.split("=")[1] for a in sys.argv if a.startswith("--variant=")), "")
 results, shots = [], []
 
 
@@ -106,7 +107,8 @@ def main(apk):
     shell("settings put global hide_error_dialogs 1")
     time.sleep(30)
     shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
-    print(adb("install", "-r", apk))
+    installed = adb("install", "-r", apk)
+    note("install", "Success" in installed, installed.strip()[-200:])
     shell(f"pm grant {PACKAGE} android.permission.POST_NOTIFICATIONS")
     adb("logcat", "-c")
     shell(f"am start -W -n {PACKAGE}/.MainActivity")
@@ -203,12 +205,12 @@ def montage():
 
 if __name__ == "__main__":
     try:
-        main(sys.argv[1])
+        main(sys.argv[-1])
     except Exception as error:  # reported in the summary annotation
         note("script", False, repr(error)[:300])
     finally:
         montage()
         failed = [r for r in results if not r[1]]
         summary = "%0A".join(f"{'PASS' if ok else 'FAIL'} {n} {d}" for n, ok, d in results)
-        print(f"::{'error' if failed else 'notice'} title=smoke::{summary}")
+        print(f"::{'error' if failed else 'notice'} title=smoke {VARIANT}::{summary}")
     sys.exit(1 if failed else 0)
