@@ -94,7 +94,10 @@ class _ImportScreenState extends State<ImportScreen> {
                         ? Row(key: ValueKey(link.url), children: [
                             SourceBadge(link.source, full: true),
                             const SizedBox(width: 8),
-                            Text('Распознано: ${link.kind.label}'),
+                            Flexible(
+                              child: Text('Распознано: ${link.kind.label}',
+                                  overflow: TextOverflow.ellipsis),
+                            ),
                           ])
                         : Text(
                             _url.text.isEmpty
