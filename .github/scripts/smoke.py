@@ -100,8 +100,8 @@ def main(apk):
 
     shell("input keyevent KEYCODE_HOME")
     time.sleep(6)
-    state, later = session()
-    note("plays in background", playing(state) and later != first, f"state={state} {first}->{later}")
+    state, _ = session()
+    background = playing(state)
     services = shell(f"dumpsys activity services {PACKAGE}")
     note("foreground service", "isForeground=true" in services)
     shell("cmd statusbar expand-notifications")
@@ -110,7 +110,10 @@ def main(apk):
     shell("input keyevent KEYCODE_MEDIA_PAUSE")
     time.sleep(1.5)
     state, _ = session()
+    state, later = session()
     note("headset pause", not playing(state), f"state={state}")
+    # Android extrapolates the position; it is only rewritten on state changes.
+    note("plays in background", background and later > first + 3000, f"{first}->{later} ms")
     shell("input keyevent KEYCODE_MEDIA_PLAY")
     time.sleep(1.5)
     note("headset play", playing(session()[0]))
@@ -118,6 +121,9 @@ def main(apk):
 
     shell(f"am start -W -n {PACKAGE}/.MainActivity")
     time.sleep(3)
+    # uiautomator cannot dump while the progress bar keeps changing.
+    shell("input keyevent KEYCODE_MEDIA_PAUSE")
+    time.sleep(1.5)
     # The mini player sits above the navigation bar.
     tap("Neon Tide\n", fallback=(420, 1980), wait=3)
     if find("Другой источник") is None:
@@ -128,6 +134,7 @@ def main(apk):
     shell("input keyevent KEYCODE_BACK")
     time.sleep(2)
 
+    shell("input keyevent KEYCODE_MEDIA_PAUSE")
     tap("Поиск", fallback=(400, 2180))
     tap("Треки, плейлисты", fallback=(540, 230))
     shell("input text mira")
@@ -153,7 +160,7 @@ def main(apk):
     ]
     note("no crashes or Dart errors", not errors, " | ".join(errors[:6])[:1500])
     impeller = re.findall(r"Using the (Impeller[^\n]*)", log)
-    print("::notice title=renderer::" + (impeller[0] if impeller else "Impeller not reported"))
+    note("renderer", True, impeller[0] if impeller else "Impeller not reported")
 
 
 def montage():

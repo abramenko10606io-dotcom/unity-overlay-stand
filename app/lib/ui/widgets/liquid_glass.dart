@@ -42,15 +42,19 @@ class LiquidGlass extends StatelessWidget {
       tint: settings.tint,
       child: padding == null ? child : Padding(padding: padding!, child: child),
     );
+    // A dark veil keeps labels readable over busy content.
+    surface = ColoredBox(color: const Color(0x66080810), child: surface);
     if (settings.refraction && GlassShader.supported) {
       surface = _Lens(
         program: GlassShader.program!,
-        blur: settings.blur * 0.6,
         radius: r,
         pixelRatio: MediaQuery.devicePixelRatioOf(context),
         child: surface,
       );
-    } else if (settings.blur > 0) {
+    }
+    // Blur is a layer of its own: composing it with the shader filter loses the
+    // blur on some renderers. The lens above then refracts the blurred result.
+    if (settings.blur > 0) {
       surface = BackdropFilter(
         filter: ui.ImageFilter.blur(
             sigmaX: settings.blur, sigmaY: settings.blur, tileMode: TileMode.clamp),
@@ -148,25 +152,22 @@ class _RimPainter extends CustomPainter {
 class _Lens extends SingleChildRenderObjectWidget {
   const _Lens({
     required this.program,
-    required this.blur,
     required this.radius,
     required this.pixelRatio,
     super.child,
   });
 
   final ui.FragmentProgram program;
-  final double blur;
   final double radius;
   final double pixelRatio;
 
   @override
   _RenderLens createRenderObject(BuildContext context) =>
-      _RenderLens(program.fragmentShader(), blur, radius, pixelRatio);
+      _RenderLens(program.fragmentShader(), radius, pixelRatio);
 
   @override
   void updateRenderObject(BuildContext context, _RenderLens renderObject) {
     renderObject
-      ..blur = blur
       ..radius = radius
       ..pixelRatio = pixelRatio
       ..markNeedsPaint();
@@ -174,10 +175,9 @@ class _Lens extends SingleChildRenderObjectWidget {
 }
 
 class _RenderLens extends RenderProxyBox {
-  _RenderLens(this.shader, this.blur, this.radius, this.pixelRatio);
+  _RenderLens(this.shader, this.radius, this.pixelRatio);
 
   final ui.FragmentShader shader;
-  double blur;
   double radius;
   double pixelRatio;
 
@@ -201,15 +201,8 @@ class _RenderLens extends RenderProxyBox {
       ..setFloat(6, radius * pixelRatio)
       ..setFloat(7, bevel * pixelRatio)
       ..setFloat(8, 16 * pixelRatio);
-    var filter = ui.ImageFilter.shader(shader);
-    if (blur > 0) {
-      filter = ui.ImageFilter.compose(
-        outer: filter,
-        inner: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: TileMode.clamp),
-      );
-    }
     final backdrop = (layer as BackdropFilterLayer?) ?? BackdropFilterLayer();
-    backdrop.filter = filter;
+    backdrop.filter = ui.ImageFilter.shader(shader);
     layer = backdrop;
     context.pushLayer(backdrop, super.paint, offset);
   }
