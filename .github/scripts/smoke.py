@@ -84,6 +84,10 @@ def playing(state):
 def main(apk):
     os.makedirs(SHOTS, exist_ok=True)
     shell("wm size 1080x2340; wm density 440")
+    # The software-rendered emulator's own launcher may hang; hide its dialogs.
+    shell("settings put global hide_error_dialogs 1")
+    time.sleep(30)
+    shell("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
     print(adb("install", "-r", apk))
     shell(f"pm grant {PACKAGE} android.permission.POST_NOTIFICATIONS")
     adb("logcat", "-c")
@@ -182,6 +186,8 @@ def montage():
 if __name__ == "__main__":
     try:
         main(sys.argv[1])
+    except Exception as error:  # reported in the summary annotation
+        note("script", False, repr(error)[:300])
     finally:
         montage()
         failed = [r for r in results if not r[1]]
