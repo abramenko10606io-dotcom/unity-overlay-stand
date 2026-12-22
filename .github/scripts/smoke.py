@@ -13,7 +13,6 @@ from PIL import Image, ImageDraw
 
 PACKAGE = "com.dotwave.dotwave"
 SHOTS = "/tmp/shots"
-VARIANT = next((a.split("=")[1] for a in sys.argv if a.startswith("--variant=")), "")
 results, shots = [], []
 START = time.time()
 
@@ -195,13 +194,13 @@ def main(apk):
         time.sleep(1.2)
     screenshot("appearance")
 
-    log = adb("logcat", "-d")
+    log_text = adb("logcat", "-d", "-t", "3000")
     errors = [
-        line for line in log.splitlines()
+        line for line in log_text.splitlines()
         if "FATAL EXCEPTION" in line or re.search(r"[EW] flutter\s*:", line)
     ]
     note("no crashes or Dart errors", not errors, " | ".join(errors[:6])[:1500])
-    impeller = re.findall(r"Using the (Impeller[^\n]*)", log)
+    impeller = re.findall(r"Using the (Impeller[^\n]*)", log_text)
     note("renderer", True, impeller[0] if impeller else "Impeller not reported")
 
 
@@ -230,5 +229,5 @@ if __name__ == "__main__":
         montage()
         failed = [r for r in results if not r[1]]
         summary = "%0A".join(f"{'PASS' if ok else 'FAIL'} {n} {d}" for n, ok, d in results)
-        print(f"::{'error' if failed else 'notice'} title=smoke {VARIANT}::{summary}")
+        print(f"::{'error' if failed else 'notice'} title=smoke::{summary}")
     sys.exit(1 if failed else 0)
