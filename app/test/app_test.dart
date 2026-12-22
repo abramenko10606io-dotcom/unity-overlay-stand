@@ -54,7 +54,7 @@ void main() {
     await tester.tap(find.byTooltip('Свернуть'));
     await settle();
 
-    await tester.tap(find.bySemanticsLabel('Поиск').first);
+    await tester.tap(find.byKey(const ValueKey('nav-1')));
     await settle();
     await tester.enterText(find.byKey(const Key('search-field')), 'mira');
     await settle();
@@ -63,7 +63,7 @@ void main() {
     await settle();
     expect(find.text('Mira Vale'), findsWidgets);
 
-    await tester.tap(find.bySemanticsLabel('Медиатека').first);
+    await tester.tap(find.byKey(const ValueKey('nav-2')));
     await settle();
     expect(find.text('Импорт по ссылке'), findsOneWidget);
     await tester.tap(find.text('Импорт по ссылке'));
@@ -75,7 +75,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await settle();
 
-    await tester.tap(find.bySemanticsLabel('Настройки').first);
+    await tester.tap(find.byKey(const ValueKey('nav-3')));
     await settle();
     expect(find.text('Проверить соединение'), findsOneWidget);
     expect(tester.takeException(), isNull);

@@ -207,6 +207,7 @@ class _NavBar extends StatelessWidget {
             for (var i = 0; i < _destinations.length; i++)
               Expanded(
                 child: Pressable(
+                  key: ValueKey('nav-$i'),
                   label: _destinations[i].$2,
                   onTap: () => onTap(i),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
