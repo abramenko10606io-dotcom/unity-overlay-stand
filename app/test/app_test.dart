@@ -23,6 +23,15 @@ void main() {
     );
     await tester.pumpWidget(DotwaveApp(state: state, player: player));
 
+    final report = FlutterError.onError!;
+    FlutterError.onError = (details) {
+      // Printed immediately, while the widget that failed is still alive.
+      final text = details.toString().split('\n').take(30).join('\n');
+      debugPrint('Error: during test\n$text');
+      report(details);
+    };
+    addTearDown(() => FlutterError.onError = report);
+
     Future<void> settle() async {
       // Playing indicators animate forever, so pumpAndSettle would time out.
       for (var i = 0; i < 40; i++) {
@@ -80,5 +89,6 @@ void main() {
     expect(find.text('Проверить соединение'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await state.flush();
+    FlutterError.onError = report;
   });
 }
