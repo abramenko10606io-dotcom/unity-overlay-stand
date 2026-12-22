@@ -68,7 +68,7 @@ curl -H "X-Yandex-Token: $YANDEX_TOKEN" 'http://localhost:8000/search?q=test&pro
 | Источник | Что вводить | Без токена |
 |---|---|---|
 | Яндекс Музыка | OAuth-токен аккаунта (`y0_…`) | поиск и импорт, без воспроизведения |
-| Spotify | `client_id:client_secret` из [Developer Dashboard](https://developer.spotify.com/dashboard) или access token | недоступен |
+| Spotify | `client_id:client_secret` из [Developer Dashboard](https://developer.spotify.com/dashboard) или access token | только импорт по ссылке |
 | SoundCloud | OAuth-токен (необязательно) | работает с публичными треками |
 
 Spotify не отдаёт аудиопоток: для его треков сервер ищет ту же запись в SoundCloud или Яндекс Музыке. Приватные плейлисты Spotify могут требовать access token пользователя.
