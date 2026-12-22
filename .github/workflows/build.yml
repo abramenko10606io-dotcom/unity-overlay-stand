@@ -1,0 +1,76 @@
+name: build
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: '3.50.4'
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -r backend/requirements-dev.txt
+      - name: pytest
+        working-directory: backend
+        run: bash ../.github/scripts/run.sh pytest python -m pytest -q
+      - name: docker build and health check
+        working-directory: backend
+        run: |
+          bash ../.github/scripts/run.sh docker bash -ec '
+            docker compose up -d --build
+            for i in $(seq 30); do curl -fs localhost:8000/health && break; sleep 2; done
+            curl -fs localhost:8000/health
+            docker compose down'
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '${{ env.FLUTTER_VERSION }}', cache: true }
+      - name: pub get
+        working-directory: app
+        run: bash ../.github/scripts/run.sh pub-get flutter pub get
+      - name: publish pubspec.lock
+        working-directory: app
+        run: bash ../.github/scripts/emit.sh pubspec.lock lock 0
+      - name: analyze
+        working-directory: app
+        run: bash ../.github/scripts/run.sh analyze flutter analyze
+      - name: test
+        if: success() || failure()
+        working-directory: app
+        run: bash ../.github/scripts/run.sh test flutter test
+      - name: build release APK (arm64-v8a)
+        working-directory: app
+        run: bash ../.github/scripts/run.sh release flutter build apk --release --target-platform android-arm64
+      - name: build debug APK (arm64-v8a)
+        working-directory: app
+        run: bash ../.github/scripts/run.sh debug flutter build apk --debug --target-platform android-arm64
+      - name: verify APK
+        working-directory: app/build/app/outputs/flutter-apk
+        run: |
+          for apk in app-release.apk app-debug.apk; do
+            abis=$(unzip -Z1 $apk 'lib/*' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+            echo "::notice title=$apk::$(stat -c%s $apk) bytes, ABIs: $abis, sha256 $(sha256sum $apk | cut -c1-64)"
+            test "$abis" = "arm64-v8a "
+          done
+          aapt=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          info=$($aapt dump badging app-release.apk | grep -E "^(package|minSdkVersion|targetSdkVersion|uses-permission)" | sed "s/uses-permission: name='android.permission./perm /" | tr '\n' ' ')
+          echo "::notice title=manifest::$info"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dotwave-release-arm64
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dotwave-debug-arm64
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
