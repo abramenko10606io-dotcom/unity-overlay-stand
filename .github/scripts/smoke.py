@@ -29,8 +29,26 @@ def note(name, ok, detail=""):
     print(f"{'PASS' if ok else 'FAIL'} {name} {detail}", flush=True)
 
 
+def px(value):
+    return value * 2 // 3
+
+
+def swipe(x1, y1, x2, y2, ms):
+    shell(f"input swipe {px(x1)} {px(y1)} {px(x2)} {px(y2)} {ms}")
+
+
 def screenshot(name):
-    image = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", binary=True))).convert("RGB")
+    for attempt in range(4):
+        try:
+            png = adb("exec-out", "screencap", "-p", binary=True)
+            image = Image.open(io.BytesIO(png)).convert("RGB")
+            break
+        except Exception as error:  # a busy software GPU returns nothing
+            print(f"  screenshot retry {attempt}: {error!r}")
+            time.sleep(10)
+    else:
+        note(f"screenshot {name}", False)
+        return
     image.save(f"{SHOTS}/{len(shots) + 1:02d}-{name}.png")
     shots.append((name, image))
 
@@ -58,7 +76,7 @@ def tap(text, fallback=None, wait=2.0):
     point = find(text)
     if point is None:
         print(f"  '{text}' not in the accessibility tree, using fallback {fallback}")
-        point = fallback
+        point = fallback and (px(fallback[0]), px(fallback[1]))
     if point is None:
         note(f"find {text}", False)
         return False
@@ -83,7 +101,7 @@ def playing(state):
 
 def main(apk):
     os.makedirs(SHOTS, exist_ok=True)
-    shell("wm size 1080x2340; wm density 440")
+    shell("wm size 720x1560; wm density 293")
     # The software-rendered emulator's own launcher may hang; hide its dialogs.
     shell("settings put global hide_error_dialogs 1")
     time.sleep(30)
@@ -131,7 +149,7 @@ def main(apk):
     # The mini player sits above the navigation bar.
     tap("Neon Tide\n", fallback=(420, 1980), wait=3)
     if find("Другой источник") is None:
-        shell("input swipe 420 1980 420 500 250")
+        swipe(420, 1980, 420, 500, 250)
         time.sleep(3)
     screenshot("player")
     note("full player", find("Другой источник") is not None)
@@ -153,7 +171,7 @@ def main(apk):
     tap("Настройки", fallback=(940, 2180))
     screenshot("settings")
     for _ in range(3):
-        shell("input swipe 540 1800 540 500 300")
+        swipe(540, 1800, 540, 500, 300)
         time.sleep(1.2)
     screenshot("appearance")
 
